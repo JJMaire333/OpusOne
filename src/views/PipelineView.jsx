@@ -37,10 +37,10 @@ export default function PipelineView({
       };
     }
     
-    // 2. FITNESS / GYM PROFILE (Crunch Fitness)
+    // 2. FITNESS / GYM PROFILE (Apex Dynamics)
     if (clientName.toLowerCase().includes('fitness') || clientName.toLowerCase().includes('gym') || clientName.toLowerCase().includes('crunch')) {
       return {
-        title: "💪 CRUNCH FITNESS PT PROFILE",
+        title: "💪 APEX DYNAMICS PT PROFILE",
         badge: "HIGH-TICKET PT TARGET",
         fields: [
           { label: "Primary Fitness Goal", value: lead.fitnessGoal || "Weight Loss & Muscle Toning" },

@@ -148,7 +148,7 @@ export default function App() {
   const [isVerified, setIsVerified] = useLocalStorage('opus_isVerified', false);
   const [generatedAssets, setGeneratedAssets] = useLocalStorage('opus_assets_v8', []);
   const [mission, setMission] = useLocalStorage('opus_mission', { corporate_mapping: "", financial_signals: "", tech_stack: "", risk_assessment: "", verification: "" });
-  const [businessInfo, setBusinessInfo] = useLocalStorage('opus_biz_v8', { name: 'Crunch Fitness', sector: 'Fitness & Wellness', url: 'https://crunch.com', targetType: 'business' });
+  const [businessInfo, setBusinessInfo] = useLocalStorage('opus_biz_v8', { name: '', sector: '', url: '', targetType: 'business' });
   const [acquisitionTargets, setAcquisitionTargets] = useLocalStorage('opus_acq_targets', [{ name: 'Fitness_X', potential: 'High', status: 'Scanning' }]);
   const [uploadedDocuments, setUploadedDocuments] = useState([]);
   const [isCampaignDeployed, setIsCampaignDeployed] = useState(false);
@@ -460,7 +460,7 @@ export default function App() {
       // Removed legacy Local OSINT Proxy fetch.
       // Removed legacy Local OSINT Proxy fetch.
       const modelOverride = currentProBackupEnabled 
-        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro')
+        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro')
         : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-2.0-flash');
         
       setTimeout(() => addLog("[SYS]: Initiating Master-Class Corporate Intelligence Protocol..."), 500);
@@ -637,11 +637,11 @@ Generate exactly 3 actionable, probabilistically stable gravity wells (campaigns
       }
 
       let modelOverride = currentProBackupEnabled 
-        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro')
+        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro')
         : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-2.0-flash');
       
       if (assetType === 'autopilot') {
-        modelOverride = (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro');
+        modelOverride = (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro');
       }
 
       const result = await gateway.handshake(prompt, resolvedApiKeys.join(','), modelOverride, abortControllerRef.current.signal, uploadedDocuments);
@@ -1059,7 +1059,7 @@ Generate exactly 3 actionable, probabilistically stable gravity wells (campaigns
     try {
       const prompt = `EDIT_AD_ASSET. Current Title: "${target.title}". Current Body: "${target.body}". Instruction: "${instruction}". Format strictly as JSON: {"title": "updated title", "body": "updated body"}`;
       const modelOverride = currentProBackupEnabled 
-        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro')
+        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro')
         : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-2.0-flash');
       const result = await gateway.handshake(prompt, resolvedApiKeys.join(','), modelOverride);
       if (result && result.title) {

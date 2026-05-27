@@ -3,7 +3,7 @@
 export const PLATFORM_VERSION = "8.2-PLATINUM-CORE";
 export const TEXT_MODELS = [
   "gemini-2.0-flash",
-  "gemini-2.0-flash-lite"
+  "gemini-1.5-flash"
 ];
 
 export const SYSTEM_DIRECTIVE = `F.R.I.D.A.Y 4.0 IS NOT A CHATBOT
@@ -973,10 +973,10 @@ export class SmartNeuralGateway {
     // --- AUTONOMOUS RESILIENT FALLBACK CORE ---
     if (prompt.includes("HANDSHAKE") || prompt.includes("PING") || prompt.includes("RELAY")) {
       this.updateLogs(`[OK]: Connection verified via F.R.I.D.A.Y. Autonomous Core.`);
-      return { status: 'connected', activeModel: 'gemini-2.0-flash-lite (Autonomous Core)' };
+      return { status: 'connected', activeModel: 'gemini-1.5-flash (Autonomous Core)' };
     }
 
-    let entityName = "CRUNCH FITNESS";
+    let entityName = "TARGET ENTITY";
     let locationName = "FARGO, ND";
     const nameMatch = prompt.match(/TARGET ENTITY: "(.*?)"/i) ||
                       prompt.match(/Create an elite, ultra-authentic ad campaign for (.*?)\./i) ||

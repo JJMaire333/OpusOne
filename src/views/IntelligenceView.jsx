@@ -310,7 +310,7 @@ export default function IntelligenceView({ setSystemAlert = () => {}, tier, cred
                       ) : (
                         <>
                           {selectedMonth === 'Jan' && 'Vantage Real Estate onboarded. Automated valuation sweeps active.'}
-                          {selectedMonth === 'Feb' && 'Crunch Fitness setup completed. First B2C member funnel deployed with 32% growth.'}
+                          {selectedMonth === 'Feb' && 'Apex Dynamics setup completed. First B2C member funnel deployed with 32% growth.'}
                           {selectedMonth === 'Mar' && 'Sequoia Capital B2B channel initialized. Temporary API Key rotation implemented.'}
                           {selectedMonth === 'Apr' && 'Morgan Stanley LOI delivered. Retainer arbitrage hit target margins.'}
                           {selectedMonth === 'May' && 'Blackstone Group target structural audit completed. 5,000 Monte Carlo sims active.'}
@@ -337,7 +337,7 @@ export default function IntelligenceView({ setSystemAlert = () => {}, tier, cred
                       ) : (
                         <>
                           {selectedMonth === 'Jan' && '"Initial deployment. Hardware telemetry was operating within stable thresholds. Established baseline signals."'}
-                          {selectedMonth === 'Feb' && '"Crunch Fitness launch generated massive operational momentum. B2C automated responses achieved zero latency."'}
+                          {selectedMonth === 'Feb' && '"Apex Dynamics launch generated massive operational momentum. B2C automated responses achieved zero latency."'}
                           {selectedMonth === 'Mar' && '"API quota bottlenecks were successfully bypassed using our advanced key rotation matrix, protecting system uptime."'}
                           {selectedMonth === 'Apr' && '"Outstanding financial health. Net intelligence profits scaled, showing a massive 4.2x efficiency return."'}
                           {selectedMonth === 'May' && '"Blackstone expected value modeled at 84% close rate. Signal Gain dial-in suggests maximum margin compression."'}
@@ -452,7 +452,7 @@ export default function IntelligenceView({ setSystemAlert = () => {}, tier, cred
                           <div className="space-y-3 shrink-0">
                             <p className="text-[9px] font-black text-white uppercase tracking-widest">Recent Stripe Intakes</p>
                             {[
-                              { client: 'Crunch Fitness', amount: '+$5,000', status: 'Cleared', date: 'Today, 09:42 AM', dot: 'bg-emerald-500' },
+                              { client: 'Apex Dynamics', amount: '+$5,000', status: 'Cleared', date: 'Today, 09:42 AM', dot: 'bg-emerald-500' },
                               { client: 'Chai Moto', amount: '+$2,500', status: 'Processing', date: 'Yesterday, 14:15 PM', dot: 'bg-amber-500' },
                               { client: 'Agency Neural Top-up', amount: '+$1,200', status: 'Cleared', date: 'May 14, 08:30 AM', dot: 'bg-emerald-500' },
                             ].map((tx, i) => (
@@ -946,7 +946,7 @@ export default function IntelligenceView({ setSystemAlert = () => {}, tier, cred
 
                             <div className="space-y-4">
                                {[
-                                 { desc: 'Stripe Payout - Retainer (Crunch Fitness)', type: 'Income', category: 'Accrual Revenue (Sub-B2C)', amount: '+$5,000.00', status: 'Pending Verification' },
+                                 { desc: 'Stripe Payout - Retainer (Apex Dynamics)', type: 'Income', category: 'Accrual Revenue (Sub-B2C)', amount: '+$5,000.00', status: 'Pending Verification' },
                                  { desc: 'Google Cloud Platform (Gemini Pro Compute)', type: 'Expense', category: 'Cost of Goods Sold (AP)', amount: '-$420.00', status: 'Unmatched' },
                                  { desc: 'Stripe Payout - Retainer (Vantage Real Estate)', type: 'Income', category: 'Accrual Revenue (Sub-B2C)', amount: '+$3,500.00', status: 'Pending Verification' },
                                  { desc: 'Contractor Payroll (Neural Forge Lead Engineer)', type: 'Expense', category: 'W2/1099 Labor Hours', amount: '-$4,500.00', status: 'Unmatched' }
@@ -994,7 +994,7 @@ export default function IntelligenceView({ setSystemAlert = () => {}, tier, cred
 
                             <div className="space-y-4">
                                {[
-                                 { client: 'Crunch Fitness', retainer: '$5,000/mo', spent: 4800, limit: 5000, margin: '94%', cost: '$312.00', health: 'Healthy' },
+                                 { client: 'Apex Dynamics', retainer: '$5,000/mo', spent: 4800, limit: 5000, margin: '94%', cost: '$312.00', health: 'Healthy' },
                                  { client: 'Vantage Real Estate', retainer: '$3,500/mo', spent: 3900, limit: 3000, margin: '130%', cost: '$285.00', health: 'Critical Overage' },
                                  { client: 'Blackstone Group (Mock Proj)', retainer: '$15,000/mo', spent: 0, limit: 15000, margin: '0%', cost: '$0.00', health: 'Awaiting Setup' }
                                ].map((client, i) => (
@@ -1022,7 +1022,7 @@ export default function IntelligenceView({ setSystemAlert = () => {}, tier, cred
                                     <div className="flex justify-between items-center pt-2 text-[9px] font-black uppercase tracking-widest border-t border-white/5">
                                        <div className="flex gap-6 text-zinc-500">
                                           <span>Internal Raw Compute Cost: <strong className="text-zinc-300">{client.cost}</strong></span>
-                                          <span>Gross Margin: <strong className="text-emerald-400">{client.spent > 0 ? (client.client === 'Crunch Fitness' ? '93.7%' : '91.8%') : '100%'}</strong></span>
+                                          <span>Gross Margin: <strong className="text-emerald-400">{client.spent > 0 ? (client.client === 'Apex Dynamics' ? '93.7%' : '91.8%') : '100%'}</strong></span>
                                        </div>
                                        {client.spent > client.limit && (
                                           <button 

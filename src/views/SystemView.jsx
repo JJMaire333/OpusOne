@@ -1183,10 +1183,10 @@ export default function SystemView({
                              // NODE 1: State Integrity Check
                              if (!businessInfo.name || businessInfo.name === 'Simulated Entity') {
                                setBusinessInfo({
-                                 name: 'Crunch Fitness',
+                                 name: 'Apex Dynamics',
                                  sector: 'Fitness & Wellness',
                                  url: 'https://crunch.com',
-                                 social: { instagram: '@crunchgym', linkedin: 'Crunch Fitness', facebook: 'CrunchGym' },
+                                 social: { instagram: '@apexdynamics', linkedin: 'Apex Dynamics', facebook: 'ApexDynamics' },
                                  location: 'North America (Global HQ)'
                                });
                              }
@@ -1642,7 +1642,7 @@ export default function SystemView({
                           email: c.email || `${c.name.toLowerCase().replace(/\s+/g, '')}@elite.com`,
                           phone: c.phone || `+1 (555) ${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`
                         })) : [
-                          { id: '1', name: 'Crunch Fitness', email: 'owner@crunchfitness.com', phone: '+1 (555) 948-2019' },
+                          { id: '1', name: 'Apex Dynamics', email: 'owner@apexdynamics.com', phone: '+1 (555) 948-2019' },
                           { id: '2', name: 'Fargo Yoga Studio', email: 'contact@fargoyoga.com', phone: '+1 (701) 392-8812' }
                         ];
 
@@ -2085,7 +2085,7 @@ export default function SystemView({
 
                          {(() => {
                            const clientsList = clients && clients.length > 0 ? clients : [
-                             { id: '1', name: 'Crunch Fitness', email: 'owner@crunchfitness.com' },
+                             { id: '1', name: 'Apex Dynamics', email: 'owner@apexdynamics.com' },
                              { id: '2', name: 'Fargo Yoga Studio', email: 'contact@fargoyoga.com' }
                            ];
 

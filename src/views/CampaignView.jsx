@@ -162,7 +162,7 @@ function AdUnitCard({ asset, index, brandName, addLog, onPreview, onCancel, isCr
 }
 
 const getFallbackBriefing = (name, sector, budget, autoPct, newPct, isCreator) => {
-  const brand = name || 'Crunch Fitness';
+  const brand = name || 'Target Brand';
   const industry = sector || 'Wellness & Fitness';
   const autoAmount = Math.round((budget * autoPct) / 100);
   const newAmount = Math.round((budget * newPct) / 100);
@@ -235,7 +235,7 @@ export default function CampaignView({
   const [isOptimizing, setIsOptimizing] = useState(false);
 
   const info = businessInfo || {};
-  const brandName = info.name || 'Crunch Fitness';
+  const brandName = info.name || 'Target Brand';
   const sectorName = info.sector || 'Wellness & Fitness';
   const isCreator = info.targetType === 'creator';
 
@@ -936,7 +936,7 @@ export default function CampaignView({
             <button
               onClick={() => {
                 setIsSyncRequested(true);
-                addLog?.(`[AUDIO]: Playing autonomous executive briefing for ${info.name || 'Crunch Fitness'}...`);
+                addLog?.(`[AUDIO]: Playing autonomous executive briefing for ${info.name || 'Target Brand'}...`);
                 
                 if (window.speechSynthesis) {
                   const utterance = new SpeechSynthesisUtterance(

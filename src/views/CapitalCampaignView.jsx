@@ -146,7 +146,7 @@ export default function CapitalCampaignView({
     }
   };
 
-  const brandName = businessInfo?.name || 'Crunch Fitness';
+  const brandName = businessInfo?.name || 'Target Brand';
   const sectorName = businessInfo?.sector || 'Wellness & Fitness';
   const isCreator = businessInfo?.targetType === 'creator';
 

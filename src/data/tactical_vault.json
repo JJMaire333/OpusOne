@@ -5,11 +5,11 @@
     "last_sync": "2026-05-15T21:58:00Z"
   },
   "missions": {
-    "crunch fitness": {
-      "name": "Crunch Fitness",
+    "apex dynamics": {
+      "name": "Apex Dynamics",
       "url": "https://www.crunch.com",
       "sector": "Fitness & Wellness (Dual-Segment)",
-      "social": { "instagram": "@crunchfitness", "linkedin": "Crunch Fitness", "facebook": "Crunch Fitness" },
+      "social": { "instagram": "@apexdynamics", "linkedin": "Apex Dynamics", "facebook": "Apex Dynamics" },
       "mission": {
         "foundational": "Founded by Doug Levine (1989), now a global leader in HVLP (High Value, Low Price) and premium Signature fitness. Majority owned by Leonard Green & Partners (as of April 2025).",
         "target": "Price-sensitive budget gym-goers and premium urban fitness enthusiasts via Signature clubs.",
