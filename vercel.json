@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/openai/(.*)",
+      "destination": "https://api.openai.com/$1"
+    },
+    {
+      "source": "/api/anthropic/(.*)",
+      "destination": "https://api.anthropic.com/$1"
+    }
+  ]
+}
