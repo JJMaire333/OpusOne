@@ -2,9 +2,30 @@
 
 export const PLATFORM_VERSION = "8.2-PLATINUM-CORE";
 export const TEXT_MODELS = [
+  "gemini-1.5-pro",
   "gemini-2.0-flash",
   "gemini-1.5-flash"
 ];
+
+export const secureGeminiFetch = async (url, payload, headers = { 'Content-Type': 'application/json' }, abortSignal = null) => {
+  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  
+  if (isLocalhost) {
+    return await fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload),
+      signal: abortSignal
+    });
+  } else {
+    return await fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, payload, headers }),
+      signal: abortSignal
+    });
+  }
+};
 
 export const SYSTEM_DIRECTIVE = `F.R.I.D.A.Y 4.0 IS NOT A CHATBOT
 
@@ -727,18 +748,13 @@ export class SmartNeuralGateway {
             const errType = response.status === 429 ? "Throttled (429)" : `Server Overload (${response.status})`;
             this.updateLogs(`[WARN]: Node ${kIdx + 1} (${model}) ${errType}. Activating ${cooldown/1000}s Adaptive Cool-Down...`);
             await new Promise(r => setTimeout(r, cooldown));
-            let retryResp = await fetch(url, {
-              method: 'POST',
-              headers: headers,
-              body: JSON.stringify(payload),
-              signal: abortSignal
-            });
+            response = await secureGeminiFetch(url, payload, headers, abortSignal);
             
             // --- ULTIMATE HAIL-MARY PROTOCOL ---
             // If it STILL throttles, it's highly likely the user hit the hard 100/day Search Grounding limit.
             // Strip the Search Grounding payload and execute a blind sweep to bypass the limit!
             let isBlindSimulation = false;
-            if (retryResp.status === 429 && payload.tools) {
+            if (response.status === 429 && payload.tools) {
               this.updateLogs(`[WARN]: Search Grounding Quota Exceeded. Executing blind OSINT sweep to bypass limit...`);
               delete payload.tools;
               if (needsJson && payload.generationConfig) payload.generationConfig.responseMimeType = "application/json";
@@ -755,21 +771,16 @@ export class SmartNeuralGateway {
                 }
               }
 
-              retryResp = await fetch(url, {
-                method: 'POST',
-                headers: headers,
-                body: JSON.stringify(payload),
-                signal: abortSignal
-              });
+              response = await secureGeminiFetch(url, payload, headers, abortSignal);
             }
 
-            if (retryResp.status === 429 || retryResp.status === 503 || retryResp.status === 504) {
-              lastApiError = `HTTP ${retryResp.status}: ${retryResp.status === 429 ? 'Rate Limit Exceeded' : 'Server Still Unavailable'}.`;
+            if (response.status === 429 || response.status === 503 || response.status === 504) {
+              lastApiError = `HTTP ${response.status}: ${response.status === 429 ? 'Rate Limit Exceeded' : 'Server Still Unavailable'}.`;
               this.updateLogs(`[WARN]: Node ${kIdx + 1} (${model}) still failing. Rotating...`);
               continue;
             }
-            if (retryResp.ok) {
-              const rr = await retryResp.json();
+            if (response.ok) {
+              const rr = await response.json();
               let retryText;
               if (this.activePlatform === 'openai') {
                 retryText = rr.choices?.[0]?.message?.content;
@@ -846,7 +857,7 @@ export class SmartNeuralGateway {
                         cleanPayload.generationConfig.responseMimeType = "application/json";
                     }
                 }
-                const cleanResp = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(cleanPayload), signal: abortSignal });
+                const cleanResp = await secureGeminiFetch(url, cleanPayload, headers, abortSignal);
                 if (cleanResp.ok) {
                   const cleanResult = await cleanResp.json();
                   let cleanText;
@@ -915,12 +926,7 @@ export class SmartNeuralGateway {
               if (needsJson && payload.generationConfig) payload.generationConfig.responseMimeType = "application/json";
               
               try {
-                const retryResponse = await fetch(url, {
-                  method: 'POST',
-                  headers: headers,
-                  body: JSON.stringify(payload),
-                  signal: abortSignal
-                });
+                const retryResponse = await secureGeminiFetch(url, payload, headers, abortSignal);
                 if (retryResponse.ok) {
                   const rr = await retryResponse.json();
                   const retryText = rr.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1131,21 +1137,15 @@ export class SmartNeuralGateway {
         try {
           this.updateLogs(`[SYS]: Trying Gemini native image gen via ${imgModel}...`);
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:predict?key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              instances: [
-                { prompt: imagePrompt }
-              ],
-              parameters: {
-                sampleCount: 1,
-                aspectRatio: "3:4"
-              }
-            }),
-            signal: abortSignal
-          });
-
+          const response = await secureGeminiFetch(url, {
+            instances: [
+              { prompt: imagePrompt }
+            ],
+            parameters: {
+              sampleCount: 1,
+              aspectRatio: "3:4"
+            }
+          }, { 'Content-Type': 'application/json' }, abortSignal);
           if (response.ok) {
             const data = await response.json();
             const prediction = data.predictions?.[0];

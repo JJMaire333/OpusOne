@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { repairNeuralEngine } from '../utils/neural_kernel';
+import { repairNeuralEngine, secureGeminiFetch } from '../utils/neural_kernel';
 import { 
   Shield, Key, Globe, Users, CreditCard, Download, 
   Settings, Lock, Eye, EyeOff, CheckCircle2, AlertCircle,
@@ -211,11 +211,7 @@ export default function SystemView({
         });
       } else {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
-        res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'PING' }] }], generationConfig: { maxOutputTokens: 5 } })
-        });
+        res = await secureGeminiFetch(url, { contents: [{ role: 'user', parts: [{ text: 'PING' }] }], generationConfig: { maxOutputTokens: 5 } }, { 'Content-Type': 'application/json' });
       }
 
       if (res.ok) {
