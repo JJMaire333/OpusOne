@@ -1247,7 +1247,7 @@ Generate exactly 3 actionable, probabilistically stable gravity wells (campaigns
   if (isLocked || isOnboarding) {
     return (
       <>
-        {debugLog.length > 0 && (
+        {import.meta.env.DEV && debugLog.length > 0 && (
           <div className="fixed top-0 left-0 w-full bg-red-900 text-white font-mono text-[10px] p-2 z-[99999] pointer-events-none opacity-80">
             {debugLog.map((l, i) => <div key={i}>{l}</div>)}
           </div>
