@@ -735,12 +735,7 @@ export class SmartNeuralGateway {
 
         try {
           this.updateLogs(`[NET]: Pulsing Node ${kIdx + 1} (${model}) [${this.activePlatform.toUpperCase()}]...`);
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify(payload),
-            signal: abortSignal
-          });
+          let response = await secureGeminiFetch(url, payload, headers, abortSignal);
 
           // --- ADAPTIVE SERVER RECOVERY: Handle 429 Throttles and 503/504 Server Overloads ---
           if (response.status === 429 || response.status === 503 || response.status === 504) {
