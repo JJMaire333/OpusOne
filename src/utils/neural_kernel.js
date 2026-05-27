@@ -896,15 +896,15 @@ export class SmartNeuralGateway {
             if (data) {
               // TACTICAL OVERRIDE: Prevent LLM hallucinations even when primary JSON succeeds
               if (ghostData) {
-                  if (data.address === undefined || data.address === 'Not verified' || data.address === 'UNVERIFIED' || data.address.length < 15) {
+                  if (!data.address || data.address === 'Not verified' || data.address === 'UNVERIFIED' || data.address.length < 15) {
                       const addr = this.deterministicOsintExtract(ghostData, 'address');
                       if (addr) data.address = addr;
                   }
-                  if (data.phone === undefined || data.phone === 'Not verified' || data.phone === 'UNVERIFIED' || data.phone.length < 10) {
+                  if (!data.phone || data.phone === 'Not verified' || data.phone === 'UNVERIFIED' || data.phone.length < 10) {
                       const ph = this.deterministicOsintExtract(ghostData, 'phone');
                       if (ph) data.phone = ph;
                   }
-                  if (data.email === undefined || data.email === 'Not verified' || data.email === 'UNVERIFIED') {
+                  if (!data.email || data.email === 'Not verified' || data.email === 'UNVERIFIED') {
                       const em = this.deterministicOsintExtract(ghostData, 'email');
                       if (em) data.email = em;
                   }
@@ -967,15 +967,15 @@ export class SmartNeuralGateway {
                   if (cleanData) {
                     // TACTICAL OVERRIDE: Prevent LLM hallucinations even when API succeeds
                     if (ghostData) {
-                        if (cleanData.address === undefined || cleanData.address === 'Not verified' || cleanData.address === 'UNVERIFIED' || cleanData.address.length < 15) {
+                        if (!cleanData.address || cleanData.address === 'Not verified' || cleanData.address === 'UNVERIFIED' || cleanData.address.length < 15) {
                             const addr = this.deterministicOsintExtract(ghostData, 'address');
                             if (addr) cleanData.address = addr;
                         }
-                        if (cleanData.phone === undefined || cleanData.phone === 'Not verified' || cleanData.phone === 'UNVERIFIED' || cleanData.phone.length < 10) {
+                        if (!cleanData.phone || cleanData.phone === 'Not verified' || cleanData.phone === 'UNVERIFIED' || cleanData.phone.length < 10) {
                             const ph = this.deterministicOsintExtract(ghostData, 'phone');
                             if (ph) cleanData.phone = ph;
                         }
-                        if (cleanData.email === undefined || cleanData.email === 'Not verified' || cleanData.email === 'UNVERIFIED') {
+                        if (!cleanData.email || cleanData.email === 'Not verified' || cleanData.email === 'UNVERIFIED') {
                             const em = this.deterministicOsintExtract(ghostData, 'email');
                             if (em) cleanData.email = em;
                         }
@@ -1029,15 +1029,15 @@ export class SmartNeuralGateway {
                   if (rd) {
                     // TACTICAL OVERRIDE: Prevent LLM hallucinations
                     if (ghostData) {
-                        if (rd.address === undefined || rd.address === 'Not verified' || rd.address.length < 15) {
+                        if (!rd.address || rd.address === 'Not verified' || rd.address.length < 15) {
                             const addr = this.deterministicOsintExtract(ghostData, 'address');
                             if (addr) rd.address = addr;
                         }
-                        if (rd.phone === undefined || rd.phone === 'Not verified' || rd.phone.length < 10) {
+                        if (!rd.phone || rd.phone === 'Not verified' || rd.phone.length < 10) {
                             const ph = this.deterministicOsintExtract(ghostData, 'phone');
                             if (ph) rd.phone = ph;
                         }
-                        if (rd.email === undefined || rd.email === 'Not verified') {
+                        if (!rd.email || rd.email === 'Not verified') {
                             const em = this.deterministicOsintExtract(ghostData, 'email');
                             if (em) rd.email = em;
                         }
