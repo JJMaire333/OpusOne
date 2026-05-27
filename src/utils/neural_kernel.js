@@ -663,19 +663,20 @@ export class SmartNeuralGateway {
       }
       
       let ghostData = null;
-      let ghostScrapeText = "";
       const isScrub = prompt.includes('SCRUB') || prompt.includes('ENRICHMENT') || prompt.includes('DISCOVERY');
       const needsJson = prompt.toLowerCase().includes('json');
       
-      let targetContext = null;
       if (isScrub) {
-         const nm = prompt.match(/Entity: (.*?)$/m);
-         const ctx = prompt.match(/Context: (.*?)$/m);
-         targetContext = {
-            name: nm ? nm[1].trim() : "",
-            location: ctx ? ctx[1].trim() : ""
-         };
-         if (targetContext.name) {
+         if (!targetContext || !targetContext.name) {
+            const nm = prompt.match(/Entity: (.*?)$/m);
+            const ctx = prompt.match(/Context: (.*?)$/m);
+            targetContext = {
+               name: nm ? nm[1].trim() : "",
+               location: ctx ? ctx[1].trim() : ""
+            };
+         }
+         
+         if (targetContext && targetContext.name) {
             ghostData = await this.ghostScrape(targetContext.name, targetContext.location);
             if (ghostData) ghostScrapeText = ghostData;
          }
@@ -891,9 +892,37 @@ export class SmartNeuralGateway {
               return { status: 'connected', activeModel: model }; 
             }
 
-            // Use the standalone extractJSON function (NOT this.extractJSON)
             const data = extractJSON(text);
             if (data) {
+              // TACTICAL OVERRIDE: Prevent LLM hallucinations even when primary JSON succeeds
+              if (ghostData) {
+                  if (data.address === undefined || data.address === 'Not verified' || data.address === 'UNVERIFIED' || data.address.length < 15) {
+                      const addr = this.deterministicOsintExtract(ghostData, 'address');
+                      if (addr) data.address = addr;
+                  }
+                  if (data.phone === undefined || data.phone === 'Not verified' || data.phone === 'UNVERIFIED' || data.phone.length < 10) {
+                      const ph = this.deterministicOsintExtract(ghostData, 'phone');
+                      if (ph) data.phone = ph;
+                  }
+                  if (data.email === undefined || data.email === 'Not verified' || data.email === 'UNVERIFIED') {
+                      const em = this.deterministicOsintExtract(ghostData, 'email');
+                      if (em) data.email = em;
+                  }
+                  if (!data.socials) data.socials = {};
+                  if (!data.socials.instagram || data.socials.instagram === 'UNVERIFIED') {
+                      const ig = this.deterministicOsintExtract(ghostData, 'instagram');
+                      if (ig) data.socials.instagram = ig;
+                  }
+                  if (!data.socials.facebook || data.socials.facebook === 'UNVERIFIED') {
+                      const fb = this.deterministicOsintExtract(ghostData, 'facebook');
+                      if (fb) data.socials.facebook = fb;
+                  }
+                  if (!data.socials.tiktok || data.socials.tiktok === 'UNVERIFIED') {
+                      const tk = this.deterministicOsintExtract(ghostData, 'tiktok');
+                      if (tk) data.socials.tiktok = tk;
+                  }
+              }
+
               this.setCredits(prev => Math.max(0, prev - 10));
               this.updateTelemetry({ latency: Date.now() - start, throughput: 1.42, health: 100 });
               this.updateLogs(`[OK]: Node ${kIdx + 1} (${model}) Handshake Stabilized. Live data acquired.`);
@@ -938,15 +967,15 @@ export class SmartNeuralGateway {
                   if (cleanData) {
                     // TACTICAL OVERRIDE: Prevent LLM hallucinations even when API succeeds
                     if (ghostData) {
-                        if (cleanData.address === undefined || cleanData.address === 'Not verified' || cleanData.address.length < 15) {
+                        if (cleanData.address === undefined || cleanData.address === 'Not verified' || cleanData.address === 'UNVERIFIED' || cleanData.address.length < 15) {
                             const addr = this.deterministicOsintExtract(ghostData, 'address');
                             if (addr) cleanData.address = addr;
                         }
-                        if (cleanData.phone === undefined || cleanData.phone === 'Not verified' || cleanData.phone.length < 10) {
+                        if (cleanData.phone === undefined || cleanData.phone === 'Not verified' || cleanData.phone === 'UNVERIFIED' || cleanData.phone.length < 10) {
                             const ph = this.deterministicOsintExtract(ghostData, 'phone');
                             if (ph) cleanData.phone = ph;
                         }
-                        if (cleanData.email === undefined || cleanData.email === 'Not verified') {
+                        if (cleanData.email === undefined || cleanData.email === 'Not verified' || cleanData.email === 'UNVERIFIED') {
                             const em = this.deterministicOsintExtract(ghostData, 'email');
                             if (em) cleanData.email = em;
                         }
@@ -1011,6 +1040,19 @@ export class SmartNeuralGateway {
                         if (rd.email === undefined || rd.email === 'Not verified') {
                             const em = this.deterministicOsintExtract(ghostData, 'email');
                             if (em) rd.email = em;
+                        }
+                        if (!rd.socials) rd.socials = {};
+                        if (!rd.socials.instagram || rd.socials.instagram === 'UNVERIFIED') {
+                            const ig = this.deterministicOsintExtract(ghostData, 'instagram');
+                            if (ig) rd.socials.instagram = ig;
+                        }
+                        if (!rd.socials.facebook || rd.socials.facebook === 'UNVERIFIED') {
+                            const fb = this.deterministicOsintExtract(ghostData, 'facebook');
+                            if (fb) rd.socials.facebook = fb;
+                        }
+                        if (!rd.socials.tiktok || rd.socials.tiktok === 'UNVERIFIED') {
+                            const tk = this.deterministicOsintExtract(ghostData, 'tiktok');
+                            if (tk) rd.socials.tiktok = tk;
                         }
                     }
 

@@ -334,42 +334,25 @@ export default function App() {
       addLog(`[WARN]: Vault cache read error: ${e.message}`);
     }
 
-    try {
-      let scrapedWebsiteContext = "";
       try {
-        const url = target.url || '';
-        const name = target.name || '';
-        const location = target.location || '';
-        
-        if (url && url.startsWith("http")) {
-          addLog(`[SYS]: Prefetching target domain telemetry: ${url}...`);
-          const scrapeRes = await fetch(`/api/osint?url=${encodeURIComponent(url)}`);
-          if (scrapeRes.ok) {
-            const json = await scrapeRes.json();
-            if (json.data && json.data.length > 50) {
-              scrapedWebsiteContext = json.data;
-              addLog(`[OK]: Target domain analyzed. ${scrapedWebsiteContext.length} bytes extracted.`);
-            }
+        let scrapedWebsiteContext = "";
+        try {
+          const url = target.url || "";
+          const name = target.name || "";
+          const location = target.location || "";
+          
+          addLog(`[SYS]: Prefetching target domain & telemetry via Residential OSINT Node...`);
+          const ghostData = await gateway.ghostScrape(name, location, url);
+          
+          if (ghostData && ghostData.length > 50) {
+              scrapedWebsiteContext = ghostData;
+              addLog(`[OK]: Target telemetry extracted. ${scrapedWebsiteContext.length} bytes injected.`);
+          } else {
+              addLog(`[WARN]: Residential OSINT Node returned empty. Executing blind simulation.`);
           }
+        } catch (scrapeErr) {
+          addLog(`[WARN]: Prefetch telemetry failed: ${scrapeErr.message}`);
         }
-        
-        if (!scrapedWebsiteContext || scrapedWebsiteContext.length < 500) {
-          const query = `${name} ${location}`.trim();
-          if (query) {
-            addLog(`[SYS]: Prefetching Google Search telemetry for "${query}"...`);
-            const searchRes = await fetch(`/api/osint?q=${encodeURIComponent(query)}`);
-            if (searchRes.ok) {
-              const json = await searchRes.json();
-              if (json.data && json.data.length > 50) {
-                scrapedWebsiteContext = (scrapedWebsiteContext ? scrapedWebsiteContext + "\n\n" : "") + json.data;
-                addLog(`[OK]: Google Search telemetry merged.`);
-              }
-            }
-          }
-        }
-      } catch (scrapeErr) {
-        addLog(`[WARN]: Prefetch telemetry failed: ${scrapeErr.message}`);
-      }
 
       let prompt = "";
       if (isCreator) {
