@@ -381,50 +381,121 @@ export class SmartNeuralGateway {
     return [];
   }
 
-  // --- OMNI-VECTOR GHOST OSINT ENGINE ---
+  // --- OMNI-VECTOR GHOST OSINT ENGINE (CLIENT-SIDE RESIDENTIAL NODE) ---
   async ghostScrape(targetName, targetLocation, targetUrl = null) {
     try {
-      this.updateLogs(`[SYS]: Engaging Omni-Vector Ghost OSINT Engine for "${targetName}"...`);
+      this.updateLogs(`[SYS]: Engaging Client-Side Ghost OSINT Engine for "${targetName}"...`);
       const baseQuery = `${targetName} ${targetLocation || ''}`.trim();
-      
-      // Tactical Override: We deploy 4 simultaneous asymmetric vectors to guarantee we hit all data points
-      const vectors = [
-        encodeURIComponent(baseQuery),
-        encodeURIComponent(`site:instagram.com ${baseQuery}`),
-        encodeURIComponent(`site:tiktok.com ${baseQuery}`)
-      ];
+      const results = [];
+      let domainToScrape = targetUrl;
 
-      const scrapeVector = async (queryParam, isUrl = false) => {
-          try {
-              const fetchUrl = isUrl ? `/api/osint?url=${encodeURIComponent(queryParam)}` : `/api/osint?q=${queryParam}`;
-              const response = await fetch(fetchUrl);
-              if (!response.ok) return '';
-              
-              const json = await response.json();
-              return json.data || '';
-          } catch (err) {
-              return '';
+      // PARALLEL EXECUTION FOR SPEED & RESIDENTIAL IP BYPASS
+      const promises = [];
+
+      // 1. OSM (Direct Client Fetch)
+      promises.push(
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(baseQuery)}&format=json&addressdetails=1&extratags=1`, {
+           headers: { 'Accept': 'application/json' } // Removed custom User-Agent to avoid browser preflight CORS blocks
+        }).then(async (res) => {
+          if (res.ok) {
+             const data = await res.json();
+             if (data && data.length > 0) {
+                const target = data[0];
+                const tags = target.extratags || {};
+                let structData = `VERIFIED OSM STRUCTURAL TELEMETRY:\nName: ${target.name}\nAddress: ${target.display_name}`;
+                if (tags.phone) structData += `\nPhone: ${tags.phone}`;
+                if (tags.website && !domainToScrape) { structData += `\nWebsite: ${tags.website}`; domainToScrape = tags.website; }
+                if (tags['contact:facebook']) structData += `\nFacebook: ${tags['contact:facebook']}`;
+                if (tags['contact:instagram']) structData += `\nInstagram: ${tags['contact:instagram']}`;
+                results.push(structData);
+             }
           }
-      };
+        }).catch(() => {})
+      );
 
-      const promises = vectors.map(v => scrapeVector(v, false));
-      if (targetUrl) {
-         promises.push(scrapeVector(targetUrl, true));
+      // 2. Clearbit (Direct Client Fetch)
+      promises.push(
+        fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(baseQuery.replace(/fargo|nd|north dakota/gi, '').trim())}`)
+        .then(async (res) => {
+          if (res.ok) {
+             const data = await res.json();
+             if (data && data.length > 0) {
+                if (!domainToScrape) domainToScrape = "https://" + data[0].domain;
+                results.push(`VERIFIED CLEARBIT STRUCTURAL TELEMETRY:\nName: ${data[0].name}\nWebsite: ${data[0].domain}`);
+             }
+          }
+        }).catch(() => {})
+      );
+
+      // 3. DDG Lite (Via AllOrigins to bypass strict CORS)
+      promises.push(
+        fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(baseQuery)}`)}`)
+        .then(async (res) => {
+          if (res.ok) {
+             const data = await res.json();
+             if (data.contents) {
+               const searchHtml = data.contents;
+               const cleanSearchText = searchHtml.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+               results.push("HYDRA SEARCH TELEMETRY:\n" + cleanSearchText.substring(0, 4000));
+               
+               const urlMatches = [...searchHtml.matchAll(/href="([^"]+)"/g)];
+               const socialLinks = [];
+               for (const match of urlMatches) {
+                  let decodedUrl = match[1];
+                  if (decodedUrl.includes('duckduckgo.com/l/?uddg=')) {
+                     try { decodedUrl = decodeURIComponent(decodedUrl.split('uddg=')[1].split('&')[0]); } catch(e){}
+                  }
+                  if (decodedUrl.startsWith('//')) decodedUrl = 'https:' + decodedUrl;
+                  
+                  if (decodedUrl.includes('instagram.com') || decodedUrl.includes('tiktok.com') || decodedUrl.includes('facebook.com') || decodedUrl.includes('linkedin.com')) {
+                     if (!socialLinks.includes(decodedUrl)) socialLinks.push(decodedUrl);
+                  }
+                  if (!decodedUrl.includes('microsoft.com') && !decodedUrl.includes('duckduckgo.com') && !decodedUrl.includes('facebook.com') && !decodedUrl.includes('yelp.com') && !domainToScrape && decodedUrl.startsWith('http')) {
+                     domainToScrape = decodedUrl;
+                  }
+               }
+               if (socialLinks.length > 0) results.push("HARVESTED SOCIAL LINKS FROM DDG:\n" + socialLinks.join('\n'));
+             }
+          }
+        }).catch(() => {})
+      );
+
+      await Promise.allSettled(promises);
+
+      // 4. Aggressive Target Fetch (Via AllOrigins)
+      if (domainToScrape) {
+         try {
+             const siteRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(domainToScrape)}`);
+             if (siteRes.ok) {
+                const json = await siteRes.json();
+                if (json.contents) {
+                   const siteHtml = json.contents;
+                   const siteSocials = [];
+                   const siteSocialRegex = /href="([^"]*(?:instagram\.com|tiktok\.com|facebook\.com|twitter\.com|x\.com|linkedin\.com)[^"]*)"/gi;
+                   let siteMatch;
+                   while ((siteMatch = siteSocialRegex.exec(siteHtml)) !== null) {
+                       if (!siteSocials.includes(siteMatch[1])) siteSocials.push(siteMatch[1]);
+                   }
+                   if (siteSocials.length > 0) results.push("HARVESTED SOCIAL LINKS:\n" + siteSocials.join('\n'));
+
+                   const cleanSiteText = siteHtml.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                   if (cleanSiteText) {
+                       results.push("DEEP SCRAPE TARGET HTML:\n" + cleanSiteText.substring(0, 20000));
+                   }
+                }
+             }
+         } catch(err) {}
       }
 
-      const results = await Promise.allSettled(promises);
-      const combinedTelemetry = results
-        .filter(r => r.status === 'fulfilled' && r.value)
-        .map((r, i) => `[VECTOR ${i+1} TELEMETRY]:\n${r.value}`)
-        .join('\n\n');
+      const combinedTelemetry = results.join('\n\n');
 
       if (combinedTelemetry.length > 100) {
-         this.updateLogs(`[OK]: Omni-Vector OSINT successful. ${combinedTelemetry.length} bytes of raw telemetry extracted.`);
+         this.updateLogs(`[OK]: Client-Side OSINT successful. ${combinedTelemetry.length} bytes of raw telemetry extracted.`);
          return combinedTelemetry;
       }
       return null;
     } catch (e) {
-      this.updateLogs(`[WARN]: Omni-Vector OSINT failed to penetrate proxy layer.`);
+      this.updateLogs(`[WARN]: Client-Side OSINT failed: ${e.message}`);
       return null;
     }
   }

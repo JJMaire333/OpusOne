@@ -1,18 +1,23 @@
-export default async function handler(req, res) {
-  // Extract query parameters
-  const urlObj = new URL(req.url, `https://${req.headers.host}`);
+export const config = {
+  runtime: 'edge',
+};
+
+export default async function handler(req) {
+  const urlObj = new URL(req.url);
   const query = urlObj.searchParams.get('q');
   const targetUrl = urlObj.searchParams.get('url');
 
   if (!query && !targetUrl) {
-    return res.status(400).json({ error: 'Query or URL missing' });
+    return new Response(JSON.stringify({ error: 'Query or URL missing' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 
   const results = [];
 
   try {
     if (targetUrl && targetUrl.trim() !== '' && targetUrl !== 'undefined') {
-      // Direct URL Fetch via Proxy Bypass
       let formattedUrl = targetUrl.trim();
       if (!formattedUrl.startsWith('http')) formattedUrl = 'https://' + formattedUrl;
 
@@ -26,8 +31,6 @@ export default async function handler(req, res) {
       }
       if (siteRes.ok) {
         const html = await siteRes.text();
-        
-        // Preserve social links before destroying HTML
         const socials = [];
         const socialRegex = /href="([^"]*(?:instagram\.com|tiktok\.com|facebook\.com|twitter\.com|x\.com|linkedin\.com)[^"]*)"/gi;
         let match;
@@ -42,37 +45,56 @@ export default async function handler(req, res) {
     } else if (query) {
       let domainToScrape = null;
 
-      // 1. Structural Query via OpenStreetMap (OSM)
-      try {
-        const osmRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&extratags=1`, {
-           headers: { 'User-Agent': 'contact@opusone.io' }
-        });
-        if (osmRes.ok) {
-           const osmData = await osmRes.json();
-           if (osmData && osmData.length > 0) {
-              const target = osmData[0];
-              const tags = target.extratags || {};
-              let structData = `VERIFIED OSM STRUCTURAL TELEMETRY:\nName: ${target.name}\nAddress: ${target.display_name}`;
-              if (tags.phone) structData += `\nPhone: ${tags.phone}`;
-              if (tags.website) { structData += `\nWebsite: ${tags.website}`; domainToScrape = tags.website; }
-              if (tags['contact:facebook']) structData += `\nFacebook: ${tags['contact:facebook']}`;
-              if (tags['contact:instagram']) structData += `\nInstagram: ${tags['contact:instagram']}`;
-              results.push(structData);
-           }
-        }
-      } catch(e) {}
+      // PARALLEL EXECUTION FOR SPEED & TIMEOUT BYPASS
+      const promises = [];
 
-      // 2. Fallback: DDG Lite HTML Parser for Exact Local Match
-      let searchHtml = '';
+      // 1. OSM
+      promises.push(
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&extratags=1`, {
+           headers: { 'User-Agent': 'contact@opusone.io' }
+        }).then(async (res) => {
+          if (res.ok) {
+             const data = await res.json();
+             if (data && data.length > 0) {
+                const target = data[0];
+                const tags = target.extratags || {};
+                let structData = `VERIFIED OSM STRUCTURAL TELEMETRY:\nName: ${target.name}\nAddress: ${target.display_name}`;
+                if (tags.phone) structData += `\nPhone: ${tags.phone}`;
+                if (tags.website) { structData += `\nWebsite: ${tags.website}`; domainToScrape = tags.website; }
+                if (tags['contact:facebook']) structData += `\nFacebook: ${tags['contact:facebook']}`;
+                if (tags['contact:instagram']) structData += `\nInstagram: ${tags['contact:instagram']}`;
+                results.push(structData);
+             }
+          }
+        }).catch(() => {})
+      );
+
+      // 2. Clearbit
+      promises.push(
+        fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(query.replace(/fargo|nd|north dakota/gi, '').trim())}`)
+        .then(async (res) => {
+          if (res.ok) {
+             const data = await res.json();
+             if (data && data.length > 0) {
+                domainToScrape = "https://" + data[0].domain;
+                results.push(`VERIFIED CLEARBIT STRUCTURAL TELEMETRY:\nName: ${data[0].name}\nWebsite: ${domainToScrape}`);
+             }
+          }
+        }).catch(() => {})
+      );
+
+      await Promise.allSettled(promises);
+
+      // 3. DDG Lite as fallback if no domain found
       if (!domainToScrape) {
          try {
             const ddgRes = await fetch(`https://lite.duckduckgo.com/lite/`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/115.0' },
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0' },
               body: `q=${encodeURIComponent(query)}`
             });
             if (ddgRes.ok) {
-               searchHtml = await ddgRes.text();
+               const searchHtml = await ddgRes.text();
                const cleanSearchText = searchHtml.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
                results.push("HYDRA SEARCH TELEMETRY:\n" + cleanSearchText.substring(0, 4000));
                const urlMatches = [...searchHtml.matchAll(/href="((?:https?:\/\/|\/\/duckduckgo\.com)[^"]+)"/g)];
@@ -86,27 +108,12 @@ export default async function handler(req, res) {
                      if (!socialLinks.includes(decodedUrl)) socialLinks.push(decodedUrl);
                   }
 
-                  if (!decodedUrl.includes('microsoft.com') && !decodedUrl.includes('duckduckgo.com') && !decodedUrl.includes('facebook.com') && !decodedUrl.includes('yelp.com') && !decodedUrl.includes('instagram.com') && !decodedUrl.includes('tiktok.com') && !domainToScrape) {
+                  if (!decodedUrl.includes('microsoft.com') && !decodedUrl.includes('duckduckgo.com') && !decodedUrl.includes('facebook.com') && !decodedUrl.includes('yelp.com') && !domainToScrape) {
                      domainToScrape = decodedUrl;
                   }
                }
                if (socialLinks.length > 0) results.push("HARVESTED SOCIAL LINKS FROM DDG:\n" + socialLinks.join('\n'));
             }
-         } catch(e) {}
-      }
-
-      // 3. Fallback: Clearbit Autocomplete (Global Guess)
-      if (!domainToScrape) {
-         try {
-           const cleanQuery = query.replace(/fargo|nd|north dakota/gi, '').trim();
-           const cbRes = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(cleanQuery)}`);
-           if (cbRes.ok) {
-              const cbData = await cbRes.json();
-              if (cbData && cbData.length > 0) {
-                 domainToScrape = "https://" + cbData[0].domain;
-                 results.push(`VERIFIED CLEARBIT STRUCTURAL TELEMETRY:\nName: ${cbData[0].name}\nWebsite: ${domainToScrape}`);
-              }
-           }
          } catch(e) {}
       }
 
@@ -123,8 +130,6 @@ export default async function handler(req, res) {
              }
              if (siteRes.ok) {
                  const siteHtml = await siteRes.text();
-                 
-                 // Preserve social links before destroying HTML
                  const siteSocials = [];
                  const siteSocialRegex = /href="([^"]*(?:instagram\.com|tiktok\.com|facebook\.com|twitter\.com|x\.com|linkedin\.com)[^"]*)"/gi;
                  let siteMatch;
@@ -142,8 +147,14 @@ export default async function handler(req, res) {
       }
     }
   } catch (globalError) {
-    return res.status(500).json({ error: 'Core engine failure' });
+    return new Response(JSON.stringify({ error: 'Core engine failure' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
   
-  return res.status(200).json({ data: results.join('\n\n') });
+  return new Response(JSON.stringify({ data: results.join('\n\n') }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  });
 }
