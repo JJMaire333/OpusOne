@@ -460,8 +460,8 @@ export default function App() {
       // Removed legacy Local OSINT Proxy fetch.
       // Removed legacy Local OSINT Proxy fetch.
       const modelOverride = currentProBackupEnabled 
-        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro')
-        : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-1.5-flash');
+        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro')
+        : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-2.0-flash');
         
       setTimeout(() => addLog("[SYS]: Initiating Master-Class Corporate Intelligence Protocol..."), 500);
       setTimeout(() => addLog("[SYS]: Deploying psychographic synthesis and footprint mapping..."), 1500);
@@ -651,11 +651,11 @@ Generate exactly 3 actionable, probabilistically stable gravity wells (campaigns
       }
 
       let modelOverride = currentProBackupEnabled 
-        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro')
-        : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-1.5-flash');
+        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro')
+        : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-2.0-flash');
       
       if (assetType === 'autopilot') {
-        modelOverride = (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro');
+        modelOverride = (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro');
       }
 
       const result = await gateway.handshake(prompt, resolvedApiKeys.join(','), modelOverride, abortControllerRef.current.signal, uploadedDocuments);
@@ -1073,8 +1073,8 @@ Generate exactly 3 actionable, probabilistically stable gravity wells (campaigns
     try {
       const prompt = `EDIT_AD_ASSET. Current Title: "${target.title}". Current Body: "${target.body}". Instruction: "${instruction}". Format strictly as JSON: {"title": "updated title", "body": "updated body"}`;
       const modelOverride = currentProBackupEnabled 
-        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-1.5-pro')
-        : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-1.5-flash');
+        ? (activePlatform === 'openai' ? 'gpt-4o' : activePlatform === 'anthropic' ? 'claude-3-5-sonnet-20240620' : 'gemini-2.5-pro')
+        : (activePlatform === 'openai' ? 'gpt-4o-mini' : activePlatform === 'anthropic' ? 'claude-3-haiku-20240307' : 'gemini-2.0-flash');
       const result = await gateway.handshake(prompt, resolvedApiKeys.join(','), modelOverride);
       if (result && result.title) {
         setGeneratedAssets(prev => {

@@ -2,8 +2,8 @@
 
 export const PLATFORM_VERSION = "8.2-PLATINUM-CORE";
 export const TEXT_MODELS = [
-  "gemini-1.5-pro",
-  "gemini-1.5-flash"
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-lite"
 ];
 
 export const SYSTEM_DIRECTIVE = `F.R.I.D.A.Y 4.0 IS NOT A CHATBOT
@@ -321,7 +321,7 @@ CRITICAL: You MUST respond with ONLY a raw JSON object containing the following 
 - "code_block": (string) The execution-ready directives or code changes`;
 
     // Force the internal diagnostic matrix to use a safe 1.5 Pro pipeline
-    const result = await repairGateway.handshake(diagnosticPrompt, apiKeys.join(','), 'gemini-1.5-pro-latest', null);
+    const result = await repairGateway.handshake(diagnosticPrompt, apiKeys.join(','), 'gemini-2.0-flash', null);
     
     if (result && result.status) {
       addLog(`[OK]: Neural Engine Diagnostic Complete. Status: ${result.status.toUpperCase()}`);
@@ -433,7 +433,7 @@ export class SmartNeuralGateway {
     } else if (this.activePlatform === 'anthropic') {
       modelsToTry = modelOverride ? [modelOverride, "claude-3-haiku-20240307"] : ["claude-3-5-sonnet-20240620", "claude-3-haiku-20240307"];
     } else {
-      modelsToTry = modelOverride ? [modelOverride, "gemini-1.5-flash"] : [...TEXT_MODELS];
+      modelsToTry = modelOverride ? [modelOverride, "gemini-2.0-flash"] : [...TEXT_MODELS];
       if (keys.length > 0) {
         try {
           const validationKey = keys[0];
