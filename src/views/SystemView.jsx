@@ -210,7 +210,7 @@ export default function SystemView({
           body: JSON.stringify({ model: 'claude-3-haiku-20240307', messages: [{ role: 'user', content: 'PING' }], max_tokens: 5 })
         });
       } else {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${encodeURIComponent(key)}`;
         res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
