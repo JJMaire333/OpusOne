@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+:root {
+  --platinum-glow: rgba(251, 191, 36, 0.15);
+  --ive-bezier: cubic-bezier(0.2, 0, 0.2, 1);
+  --rim-light: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+  --rim-light-light: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, transparent 100%);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-10px); }
+}
+
+@layer base {
+  body {
+    @apply antialiased transition-colors duration-1000 ease-[var(--ive-bezier)];
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    outline: none !important;
+  }
+  
+  * {
+    outline: none !important;
+  }
+  
+  :focus, :focus-visible {
+    outline: none !important;
+  }
+  
+  body:not(.light) {
+    @apply bg-[#050505] text-white/90;
+  }
+
+  body.light {
+    @apply bg-[#fbfbfd] text-[#1d1d1f];
+  }
+}
+
+@layer components {
+  .hud-panel {
+    @apply backdrop-blur-[100px] transition-all duration-1000 ease-[var(--ive-bezier)];
+    position: relative;
+  }
+
+  /* DARK MATERIAL: OBSIDIAN GLASS */
+  body:not(.light) .hud-panel {
+    @apply backdrop-blur-2xl bg-zinc-950/40 border-white/10;
+    background-image: var(--rim-light);
+    opacity: 1;
+    @apply shadow-[0_40px_100px_rgba(0,0,0,0.9)];
+  }
+
+  /* LIGHT MATERIAL: VITREOUS SNOW */
+  body.light .hud-panel {
+    @apply bg-white/80 border-white shadow-[0_30px_100px_rgba(0,0,0,0.08),inset_0_0_0_1px_rgba(255,255,255,1)];
+    background-image: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.8) 100%);
+    position: relative;
+  }
+  
+  /* JONY IVE REVEAL */
+  .ive-reveal {
+    animation: iveReveal 1.2s var(--ive-bezier) forwards;
+  }
+
+  /* BUTTON SCALE */
+  .ive-button {
+    @apply transition-all duration-500 active:scale-95;
+    &:hover {
+      box-shadow: 0 0 40px var(--client-primary);
+      opacity: 0.2;
+    }
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.typography-sculpted {
+  letter-spacing: -0.05em;
+  font-feature-settings: "kern" 1;
+  text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+.animate-breathe {
+  animation: breathe 10s ease-in-out infinite;
+}
