@@ -1,16 +1,28 @@
-# React + Vite
+# Artist Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Your own site for your music: public artist page + player, Hypeddit-style fan gates,
+a Groover-style pitch CRM, and a campaign tracker (cost per listener, save rate).
 
-Currently, two official plugins are available:
+```
+npm install
+npm run dev      # http://localhost:5173  (admin at /#/admin)
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What works now
+- **Site** (`/`): artist page, track list, audio player (paste direct mp3/wav URLs).
+- **Gates** (`/#/g/<slug>`): email capture with consent + link steps → download unlock.
+- **Pitches**: curator list, pitch drafts from a template, status tracker, 7-day follow-up flag, accept rate.
+- **Campaigns**: log spend / listeners / streams / saves; shows cost per listener, per stream, save rate.
+- **Fans**: email list with CSV export. **Settings**: profile + JSON backup/import.
 
-## React Compiler
+Data lives in browser localStorage (single device). Use Settings → Export backup regularly.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Before real traffic (not done yet)
+1. **Server-side gating.** The demo unlocks in the browser, so anyone can read the download URL.
+   Move to Supabase: private storage bucket + an edge function that checks `fans`/step completion
+   and returns a short-lived signed URL. Schema is in `supabase/schema.sql`.
+2. **Auth on /admin.** Currently open; add Supabase Auth and owner-only RLS policies.
+3. **Verified steps.** Spotify follow / YouTube subscribe need OAuth. Instagram/TikTok can only be click-through.
+4. **Email sending** (Mailchimp/Resend/etc.) and an unsubscribe link.
+5. **Streaming growth** comes from real listeners: run small ads → track in Campaigns → scale winners.
+   No bots, no bought playlist placements (they get removed and can get the account flagged).

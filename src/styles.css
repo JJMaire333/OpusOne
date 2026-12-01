@@ -1,0 +1,31 @@
+:root{--bg:#0e0e12;--card:#17171e;--line:#2a2a36;--fg:#f2f2f5;--muted:#8d8da0;--accent:#7c5cff;--danger:#e5484d}
+@media (prefers-color-scheme:light){:root{--bg:#f6f6f9;--card:#fff;--line:#e2e2ea;--fg:#15151c;--muted:#6b6b7d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px}.narrow{max-width:520px}
+.muted{color:var(--muted)}.tiny{font-size:12px}
+.hero{padding:32px 0 16px}.hero h1{font-size:2.4rem;margin:0}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:140px}
+.form{display:flex;flex-direction:column;gap:8px}
+.list{list-style:none;padding:0;margin:0}.tracks{list-style:none;padding:0}
+.track{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.track img,.art{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--line)}
+input,select,textarea,button,.btn{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{width:100%}
+button,.btn{cursor:pointer;background:var(--accent);border-color:var(--accent);color:#fff;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.bar{display:flex;gap:16px;align-items:center}.bar h2{margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tabs a{padding:6px 12px;border-radius:8px;text-decoration:none;text-transform:capitalize;color:var(--muted)}
+.tabs a.active{background:var(--accent);color:#fff}
+.check{display:flex;gap:6px;align-items:center;font-size:14px}.check input{width:auto}
+.gate{text-align:center}.cover{width:100%;max-width:280px;border-radius:12px}
+.steps{text-align:left;list-style:decimal;padding-left:22px}.steps li{padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li.ok{opacity:.6}.stack{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.big{width:100%;padding:12px;margin-top:12px;text-align:center}
+.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.flag{color:var(--danger);font-weight:600}
